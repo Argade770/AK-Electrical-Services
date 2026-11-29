@@ -1,1 +1,48 @@
-{% extends 'base.html' %}{% block body %}<section class="panel" style="max-width:480px;margin:8vh auto"><h1>Create First Admin</h1><p>One-time setup. Use a strong password (8+ characters).</p><form method="post"><label>Username</label><input name="username" required minlength="3"><label>Password</label><input type="password" name="password" required minlength="8"><button>Create Admin</button></form></section>{% endblock %}
+
+{% extends 'base.html' %}
+
+{% block body %}
+
+<!-- First Admin Setup Section -->
+<section
+    class="panel"
+    style="max-width: 480px; margin: 8vh auto;"
+>
+
+    <!-- Page Heading -->
+    <h1>Create First Admin</h1>
+
+    <!-- Setup Instructions -->
+    <p>
+        One-time setup. Use a strong password (8+ characters).
+    </p>
+
+    <!-- Admin Registration Form -->
+    <form method="post">
+
+        <!-- Username Field -->
+        <label>Username</label>
+        <input
+            type="text"
+            name="username"
+            required
+            minlength="3"
+        >
+
+        <!-- Password Field -->
+        <label>Password</label>
+        <input
+            type="password"
+            name="password"
+            required
+            minlength="8"
+        >
+
+        <!-- Create Admin Button -->
+        <button>Create Admin</button>
+
+    </form>
+
+</section>
+
+{% endblock %}

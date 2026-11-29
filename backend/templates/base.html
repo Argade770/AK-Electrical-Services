@@ -1,1 +1,228 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AK Electrical Admin</title><style>*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#182235;font:15px Arial,sans-serif}.top{background:#101b2e;color:white;padding:18px 5%;display:flex;justify-content:space-between;align-items:center}.top a{color:#ffd36a;text-decoration:none}.wrap{max-width:1200px;margin:28px auto;padding:0 18px}.panel{background:white;border-radius:12px;padding:20px;margin:18px 0;box-shadow:0 3px 16px #14213b0d}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}input,textarea,select{width:100%;padding:10px;border:1px solid #ccd3df;border-radius:7px;margin:5px 0 12px}button,.btn{background:#e7a923;color:#172033;border:0;padding:10px 15px;border-radius:7px;font-weight:bold;cursor:pointer;text-decoration:none}button.danger{background:#ffe2e2;color:#a00}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:10px;border-bottom:1px solid #e8ebf0}img.thumb{width:70px;height:55px;object-fit:cover;border-radius:6px}.msg{padding:10px;background:#e8f8ee;border-radius:7px}.error{background:#ffe9e9}.tabs{display:flex;gap:8px;flex-wrap:wrap}.tabs a{padding:9px 12px;background:#e9edf4;border-radius:7px;text-decoration:none;color:#172033}@media(max-width:650px){table{font-size:12px}.panel{padding:13px}}</style></head><body><div class="top"><b>⚡ AK Electrical Services · Admin</b>{% if session.get('admin_id') %}<span>{{session.get('admin_username')}} · <a href="/logout">Logout</a></span>{% endif %}</div><main class="wrap">{% with messages=get_flashed_messages(with_categories=true) %}{% for category,message in messages %}<p class="msg {{'error' if category=='error' else ''}}">{{message}}</p>{% endfor %}{% endwith %}{% block body %}{% endblock %}</main></body></html>
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <!-- Character Encoding -->
+    <meta charset="UTF-8">
+
+    <!-- Responsive Design -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Page Title -->
+    <title>AK Electrical Admin</title>
+
+    <!-- ================= INTERNAL CSS ================= -->
+
+    <style>
+
+        /* All Elements Box Sizing */
+        * {
+            box-sizing: border-box;
+        }
+
+        /* Body Styling */
+        body {
+            margin: 0;
+            background: #f4f6fa;
+            color: #182235;
+            font: 15px Arial, sans-serif;
+        }
+
+        /* Top Navigation Bar */
+        .top {
+            background: #101b2e;
+            color: white;
+            padding: 18px 5%;
+
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Top Navigation Link */
+        .top a {
+            color: #ffd36a;
+            text-decoration: none;
+        }
+
+        /* Main Content Wrapper */
+        .wrap {
+            max-width: 1200px;
+            margin: 28px auto;
+            padding: 0 18px;
+        }
+
+        /* Content Panel */
+        .panel {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 18px 0;
+            box-shadow: 0 3px 16px #14213b0d;
+        }
+
+        /* Responsive Grid Layout */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(
+                auto-fit,
+                minmax(220px, 1fr)
+            );
+            gap: 12px;
+        }
+
+        /* Form Elements */
+        input,
+        textarea,
+        select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccd3df;
+            border-radius: 7px;
+            margin: 5px 0 12px;
+        }
+
+        /* Buttons and Button Links */
+        button,
+        .btn {
+            background: #e7a923;
+            color: #172033;
+            border: 0;
+            padding: 10px 15px;
+            border-radius: 7px;
+            font-weight: bold;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        /* Danger Button */
+        button.danger {
+            background: #ffe2e2;
+            color: #a00;
+        }
+
+        /* Table Styling */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        /* Table Cells */
+        td,
+        th {
+            text-align: left;
+            padding: 10px;
+            border-bottom: 1px solid #e8ebf0;
+        }
+
+        /* Thumbnail Images */
+        img.thumb {
+            width: 70px;
+            height: 55px;
+            object-fit: cover;
+            border-radius: 6px;
+        }
+
+        /* Success Message */
+        .msg {
+            padding: 10px;
+            background: #e8f8ee;
+            border-radius: 7px;
+        }
+
+        /* Error Message */
+        .error {
+            background: #ffe9e9;
+        }
+
+        /* Navigation Tabs */
+        .tabs {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        /* Tab Links */
+        .tabs a {
+            padding: 9px 12px;
+            background: #e9edf4;
+            border-radius: 7px;
+            text-decoration: none;
+            color: #172033;
+        }
+
+        /* Mobile Responsive Design */
+        @media (max-width: 650px) {
+
+            table {
+                font-size: 12px;
+            }
+
+            .panel {
+                padding: 13px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <!-- ================= TOP HEADER ================= -->
+
+    <div class="top">
+
+        <!-- Website Admin Name -->
+        <b>
+            ⚡ AK Electrical Services · Admin
+        </b>
+
+        <!-- Show Admin Details Only After Login -->
+        {% if session.get('admin_id') %}
+
+            <span>
+
+                <!-- Logged-in Admin Username -->
+                {{ session.get('admin_username') }}
+
+                <!-- Logout Link -->
+                · <a href="/logout">Logout</a>
+
+            </span>
+
+        {% endif %}
+
+    </div>
+
+    <!-- ================= MAIN CONTENT ================= -->
+
+    <main class="wrap">
+
+        <!-- Display Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+
+            {% for category, message in messages %}
+
+                <!-- Success or Error Message -->
+                <p class="msg {{ 'error' if category == 'error' else '' }}">
+                    {{ message }}
+                </p>
+
+            {% endfor %}
+
+        {% endwith %}
+
+        <!-- Child Templates Content -->
+        {% block body %}
+
+        {% endblock %}
+
+    </main>
+
+</body>
+
+</html>

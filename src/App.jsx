@@ -128,7 +128,7 @@ function Footer() {
 
         <div>
           <h3>Contact Us</h3>
-          <p>☎ +91 7775940775</p>
+          <p>☎ +91 7775940775/+91 8975482432</p>
           <p>✉ argadekiran@gmail.com</p>
           <p>⌖ Newasa, Ahilyanagar</p>
         </div>

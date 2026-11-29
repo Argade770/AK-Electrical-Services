@@ -1,1 +1,51 @@
-{% extends 'base.html' %}{% block body %}<section class="panel" style="max-width:440px;margin:8vh auto"><h1>Admin Login</h1><form method="post"><label>Username</label><input name="username" required><label>Password</label><input type="password" name="password" required><button>Login</button></form>{% if not config.get('ADMIN_SETUP_DONE') %}<p>First time? <a href="/setup">Create admin account</a></p>{% endif %}</section>{% endblock %}
+
+{% extends 'base.html' %}
+
+{% block body %}
+
+<!-- Admin Login Section -->
+<section
+    class="panel"
+    style="max-width: 440px; margin: 8vh auto;"
+>
+
+    <!-- Page Heading -->
+    <h1>Admin Login</h1>
+
+    <!-- Admin Login Form -->
+    <form method="post">
+
+        <!-- Username Field -->
+        <label>Username</label>
+        <input
+            type="text"
+            name="username"
+            required
+        >
+
+        <!-- Password Field -->
+        <label>Password</label>
+        <input
+            type="password"
+            name="password"
+            required
+        >
+
+        <!-- Login Button -->
+        <button>Login</button>
+
+    </form>
+
+    <!-- First-Time Admin Setup Link -->
+    {% if not config.get('ADMIN_SETUP_DONE') %}
+
+        <p>
+            First time?
+            <a href="/setup">Create admin account</a>
+        </p>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

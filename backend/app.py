@@ -219,21 +219,15 @@ def phone_digits(value):
 
 # ---------------- BREVO SMTP OTP FUNCTION ----------------
 
+# ---------------- BREVO API OTP FUNCTION ----------------
+
 def _send_password_otp(recipient, otp):
+    import json
+    import urllib.request
+    import urllib.error
 
-    host = os.environ.get(
-        'SMTP_SERVER',
-        'smtp-relay.brevo.com'
-    ).strip()
-
-    port = int(os.environ.get('SMTP_PORT', '587'))
-
-    login = os.environ.get(
-        'SMTP_LOGIN', ''
-    ).strip()
-
-    password = os.environ.get(
-        'SMTP_PASSWORD', ''
+    api_key = os.environ.get(
+        'BREVO_API_KEY', ''
     ).strip()
 
     sender = os.environ.get(
@@ -245,47 +239,70 @@ def _send_password_otp(recipient, otp):
         'AK Electrical Services'
     ).strip()
 
-    app.logger.info(
-        'OTP mail configuration: host=%s login_configured=%s password_configured=%s sender_configured=%s',
-        host,
-        bool(login),
-        bool(password),
-        bool(sender)
-    )
-
-    if not all([host, login, password, sender]):
+    if not api_key or not sender:
         raise RuntimeError(
-            'SMTP configuration is incomplete. Check backend/.env.'
+            'Brevo API configuration is incomplete.'
         )
 
-    msg = EmailMessage()
+    payload = {
+        "sender": {
+            "name": sender_name,
+            "email": sender
+        },
+        "to": [
+            {"email": recipient}
+        ],
+        "subject": "AK Electrical Services - Password Reset OTP",
+        "textContent": (
+            f"Your AK Electrical Services password reset OTP is: {otp}\n\n"
+            "This OTP expires in 5 minutes. "
+            "Do not share it with anyone. "
+            "If you did not request this, you can ignore this email."
+        )
+    }
 
-    msg['Subject'] = (
-        'AK Electrical Services - Password Reset OTP'
+    request = urllib.request.Request(
+        "https://api.brevo.com/v3/smtp/email",
+        data=json.dumps(payload).encode("utf-8"),
+        headers={
+            "accept": "application/json",
+            "api-key": api_key,
+            "content-type": "application/json"
+        },
+        method="POST"
     )
 
-    msg['From'] = f'{sender_name} <{sender}>'
-    msg['To'] = recipient
+    try:
+        with urllib.request.urlopen(
+            request,
+            timeout=30
+        ) as response:
 
-    msg.set_content(
-        f'Your AK Electrical Services password reset OTP is: {otp}\n\n'
-        'This OTP expires in 5 minutes. Do not share it with anyone. '
-        'If you did not request this, you can ignore this email.'
-    )
+            app.logger.info(
+                "Brevo API accepted OTP email. Status: %s",
+                response.status
+            )
 
-    with smtplib.SMTP(host, port, timeout=20) as smtp:
-        smtp.ehlo()
-        smtp.starttls()
-        smtp.ehlo()
-        smtp.login(login, password)
-        smtp.send_message(msg)
+    except urllib.error.HTTPError as error:
+        error_body = error.read().decode(
+            "utf-8",
+            errors="replace"
+        )
 
-    app.logger.info(
-        'Brevo SMTP accepted password-reset email for %s',
-        recipient
-    )
+        app.logger.error(
+            "Brevo API email failed: %s",
+            error_body
+        )
 
+        raise RuntimeError(
+            "Brevo API email sending failed."
+        ) from error
 
+    except Exception:
+        app.logger.exception(
+            "Brevo API connection failed."
+        )
+        raise
 
 # ---------------- AUTHENTICATION DECORATORS ----------------
 

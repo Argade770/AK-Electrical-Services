@@ -68,7 +68,7 @@ export default function Contact() {
             <div>
               <h3>Phone Number</h3>
               <a href="tel:+917775940775">+91 7775940775</a>
-              <a href="tel:+918575482432">+91 8575482432</a>
+              <a href="tel:+918975482432">+91 8975482432</a>
             </div>
           </div>
 
