@@ -1,0 +1,33 @@
+.login-book-page {
+  width: 100%;
+  min-height: 100vh;
+  padding: 40px 20px;
+  background: #080d18;
+  box-sizing: border-box;
+}
+
+.booking-section {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.booking-section .ak-booking-page {
+  width: 100%;
+}
+
+@media (max-width: 768px) {
+  .login-book-page {
+    padding: 20px 12px;
+  }
+
+  .booking-section {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .login-book-page {
+    padding: 12px 8px;
+  }
+}
