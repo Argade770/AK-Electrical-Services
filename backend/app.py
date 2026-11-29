@@ -37,9 +37,12 @@ app.config['SECRET_KEY'] = os.environ.get(
     'change-this-secret-before-deployment'
 )
 
-app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
+# Session Cookie Settings for Vercel + Render
+app.config['SESSION_COOKIE_SAMESITE'] = 'None'
+app.config['SESSION_COOKIE_SECURE'] = True
 app.config['SESSION_COOKIE_HTTPONLY'] = True
 
+# Database Configuration
 app.config['SQLALCHEMY_DATABASE_URI'] = os.environ.get(
     'DATABASE_URL',
     'sqlite:///' + os.path.join(BASE, 'ak_electrical.db')
@@ -47,24 +50,29 @@ app.config['SQLALCHEMY_DATABASE_URI'] = os.environ.get(
 
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
+# Upload Configuration
 app.config['UPLOAD_FOLDER'] = os.path.join(
     BASE, 'static', 'uploads'
 )
 
 app.config['MAX_CONTENT_LENGTH'] = 5 * 1024 * 1024
 
+# Initialize Database
 db = SQLAlchemy(app)
 
+os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
+
+# CORS Configuration for Vercel Frontend
 CORS(
     app,
     supports_credentials=True,
     origins=[
         'http://localhost:5173',
-        'http://127.0.0.1:5173'
+        'http://127.0.0.1:5173',
+        'https://ak-electrical-services-chi.vercel.app'
     ]
 )
 
-os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
 
 
 # ---------------- DATABASE MODELS ----------------
