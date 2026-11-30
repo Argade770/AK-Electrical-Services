@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { api } from "../api";
 import "./BookService.css";
@@ -36,14 +37,15 @@ export default function BookService() {
     setLoading(true);
 
     try {
-      // Backend endpoint must match your Python route.
-      const result = await api("/bookings", {
+      // Backend API: POST /api/requests
+      const result = await api("/requests", {
         method: "POST",
         body: JSON.stringify(formData)
       });
 
       setMessage(
-        result.message || "Your service request was submitted successfully!"
+        result.message ||
+        "Your service request was submitted successfully!"
       );
 
       setFormData({
@@ -51,6 +53,7 @@ export default function BookService() {
         address: "",
         details: ""
       });
+
     } catch (err) {
       setError(err.message || "Unable to submit request.");
     } finally {

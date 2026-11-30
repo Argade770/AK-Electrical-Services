@@ -38,7 +38,7 @@ function Header() {
 
         <span className="brand-name">
           AK Electrical
-          <b>{t("Services")}</b>
+          <b> {t("Services")}</b>
         </span>
       </Link>
 
@@ -48,7 +48,7 @@ function Header() {
         aria-label="Toggle navigation"
         aria-expanded={menuOpen}
       >
-        <span></span>
+        <span>Menu</span>
         <span></span>
         <span></span>
       </button>
