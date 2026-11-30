@@ -20,11 +20,10 @@ import { useLanguage } from "./language";
 
 function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
+
   const { t, lang, toggleLanguage } = useLanguage();
 
-  function closeMenu() {
-    setMenuOpen(false);
-  }
+  const closeMenu = () => setMenuOpen(false);
 
   return (
     <header className="site-header">
@@ -43,17 +42,25 @@ function Header() {
       </Link>
 
       <button
+        type="button"
         className="menu-toggle"
         onClick={() => setMenuOpen(!menuOpen)}
-        aria-label="Toggle navigation"
+        aria-label={menuOpen ? t("Close menu") : t("Open menu")}
         aria-expanded={menuOpen}
       >
-        <span>Menu</span>
+        <span>{menuOpen ? t("Close") : t("Menu")}</span>
         <span></span>
         <span></span>
       </button>
 
-      <button type="button" className="outline-btn language-toggle" onClick={toggleLanguage}>{lang === "en" ? "मराठी" : "English"}</button>
+      <button
+        type="button"
+        className="outline-btn language-toggle"
+        onClick={toggleLanguage}
+      >
+        {lang === "en" ? "मराठी" : "English"}
+      </button>
+
       <nav className={`main-nav ${menuOpen ? "menu-open" : ""}`}>
 
         <NavLink to="/" end onClick={closeMenu}>
@@ -95,6 +102,7 @@ function Header() {
 
 function Footer() {
   const { t } = useLanguage();
+
   return (
     <footer className="site-footer">
 
@@ -102,42 +110,42 @@ function Footer() {
 
         <div>
           <h2>
-            AK Electrical <span>Services</span>
+            AK Electrical <span>{t("Services")}</span>
           </h2>
 
-          <p>
-            Premium electrical and lighting solutions
-            for homes, offices and commercial spaces.
-          </p>
+          <p>{t("Footer Description")}</p>
         </div>
 
         <div>
-          <h3>Quick Links</h3>
+          <h3>{t("Quick Links")}</h3>
+
           <Link to="/">{t("Home")}</Link>
           <Link to="/contact">{t("Contact")}</Link>
           <Link to="/login">{t("Login / Register")}</Link>
         </div>
 
         <div>
-          <h3>Our Services</h3>
-          <p>Electrical Installation</p>
-          <p>Lighting Solutions</p>
-          <p>Switchboard Repair</p>
-          <p>Wiring & Piping</p>
+          <h3>{t("Our Services")}</h3>
+
+          <p>{t("Electrical Installation")}</p>
+          <p>{t("Lighting Solutions")}</p>
+          <p>{t("Switchboard Repair")}</p>
+          <p>{t("Wiring & Piping")}</p>
         </div>
 
         <div>
-          <h3>Contact Us</h3>
-          <p>☎ +91 7775940775/+91 8975482432</p>
+          <h3>{t("Contact Us")}</h3>
+
+          <p>☎ +91 7775940775 / +91 8975482432</p>
           <p>✉ argadekiran@gmail.com</p>
-          <p>⌖ Newasa, Ahilyanagar</p>
+          <p>⌖ {t("Location")}</p>
         </div>
 
       </div>
 
       <div className="copyright">
         © {new Date().getFullYear()} AK Electrical Services.
-        All rights reserved.
+        {" "}{t("All rights reserved.")}
       </div>
 
     </footer>
@@ -150,14 +158,14 @@ export default function App() {
       <Header />
 
       <Routes>
-
         <Route path="/" element={<Home />} />
-
         <Route path="/contact" element={<Contact />} />
-
         <Route path="/admin" element={<RoleLogin />} />
 
-        <Route path="/admin-dashboard" element={<Admin />} />
+        <Route
+          path="/admin-dashboard"
+          element={<Admin />}
+        />
 
         <Route path="/login" element={<RoleLogin />} />
 
@@ -168,10 +176,15 @@ export default function App() {
 
         <Route path="/register" element={<Register />} />
 
-        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route
+          path="/forgot-password"
+          element={<ForgotPassword />}
+        />
 
-        <Route path="/my-requests" element={<MyRequests />} />
-
+        <Route
+          path="/my-requests"
+          element={<MyRequests />}
+        />
       </Routes>
 
       <Footer />
