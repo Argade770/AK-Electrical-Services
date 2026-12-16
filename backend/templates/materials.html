@@ -1,0 +1,423 @@
+
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AK Electrical Services - Material List</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+    margin:0;
+    padding:15px;
+    font-family:Arial,sans-serif;
+    background:#f3f5f9;
+    color:#222;
+}
+.container{max-width:1100px;margin:auto}
+header{
+    background:#172554;
+    color:white;
+    text-align:center;
+    padding:22px;
+    border-radius:12px;
+    margin-bottom:20px;
+}
+header h2{margin:0 0 8px}
+.section{
+    background:white;
+    padding:16px;
+    border-radius:12px;
+    margin-bottom:20px;
+}
+.material-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+    gap:12px;
+}
+.material{
+    background:#fff;
+    border:1px solid #ddd;
+    border-radius:10px;
+    padding:13px;
+}
+.material h3{font-size:16px;margin:0 0 8px}
+.material p{color:#666;font-size:13px;margin:5px 0 10px}
+select,input{
+    width:100%;
+    padding:10px;
+    margin:5px 0;
+    border:1px solid #ccc;
+    border-radius:6px;
+    background:white;
+}
+button{
+    border:0;
+    border-radius:7px;
+    padding:10px 14px;
+    cursor:pointer;
+    font-weight:bold;
+}
+.add{background:#16a34a;color:white;width:100%;margin-top:7px}
+.remove{background:#dc2626;color:white}
+.primary{background:#1d4ed8;color:white}
+.whatsapp{background:#16a34a;color:white}
+.clear{background:#dc2626;color:white}
+.selected-item{
+    border-bottom:1px solid #ddd;
+    padding:12px 0;
+}
+.selected-item strong{display:block;margin-bottom:5px}
+.selected-item .details{font-size:13px;color:#666}
+.qty{max-width:100px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:15px}
+.total{font-size:18px;font-weight:bold;margin-top:15px}
+.badge{background:#e0e7ff;padding:5px 9px;border-radius:20px}
+.search{margin-bottom:15px}
+@media(max-width:500px){
+    body{padding:8px}
+    .section{padding:10px}
+}
+@media print{
+    .no-print,header .no-print{display:none!important}
+    body{background:white}
+    .section{border:1px solid #ddd}
+}
+</style>
+</head>
+    <a href="#products">Products</a>
+    <a href="#offers">Offers</a>
+    <a href="#materials">Materials</a>
+    <a href="#billing">Create Bill</a>
+    <a href="#history">Bill History</a>
+    <a href="#contacts">Customer Inquiries</a>
+    <a href="#materials.html">material</a>
+<body>
+<div class="container">
+
+<header>
+    <h2>AK Electrical Services</h2>
+    <p>Electrical Material Selection List</p>
+    <p>Newasa, Ahilyanagar, Maharashtra</p>
+</header>
+
+<div class="section no-print">
+    <h3>मटेरियल लिस्ट</h3>
+    <p>मटेरियल निवडा आणि Add करा. एकच मटेरियल पुन्हा निवडल्यास नवीन नोंद तयार होईल.</p>
+    <input class="search" id="search" placeholder="मटेरियल शोधा..." oninput="renderMaterials()">
+    <div id="materials" class="material-grid"></div>
+</div>
+
+<div class="section">
+    <h3>निवडलेले मटेरियल</h3>
+    <p>एकूण नोंदी: <span id="count">0</span></p>
+    <div id="selectedList">अजून कोणतेही मटेरियल निवडलेले नाही.</div>
+
+    <div class="total">
+        एकूण रक्कम: ₹<span id="total">0.00</span>
+    </div>
+
+    <div class="actions no-print">
+        <button class="clear" onclick="clearAll()">सर्व काढा</button>
+        <button class="primary" onclick="receipt()">🧾 पावती तयार करा</button>
+        <button class="whatsapp" onclick="whatsapp()">💬 WhatsApp Enquiry</button>
+    </div>
+</div>
+</div>
+
+<script>
+const size25 = ["25 mm","20 mm"];
+const wireColors = [
+    "🔴 Red / Phase",
+    "🟡 Yellow / Phase",
+    "🔵 Blue / Phase",
+    "⚫ Black / Neutral",
+    "🟢 Green / Earth"
+];
+
+const materials = [
+["मोदी पाईप","25 mm",{Type:["LMS","MMS"],Size:size25}],
+["बेंड","25 mm",{Size:size25}],
+["1 वे जंक्शन","25 mm",{Size:size25}],
+["2 वे जंक्शन","25 mm",{Size:size25}],
+["3 वे जंक्शन","25 mm",{Size:size25}],
+["4 वे जंक्शन","25 mm",{Size:size25}],
+["Y जंक्शन","25 mm",{Size:size25}],
+["फॅन बॉक्स","—",{}],
+["सोल्युशन","—",{}],
+["फॅन बॉक्स राउंड प्लेट","—",{}],
+["राउंड प्लेट","—",{}],
+["पट्टी","—",{}],
+["पट्टी 1 वे जंक्शन","—",{}],
+["पट्टी 2 वे जंक्शन","—",{}],
+["पट्टी 3 वे जंक्शन","—",{}],
+["पट्टी 4 वे जंक्शन","—",{}],
+["रॉवळ प्लग","",{"Type":["लाकडी","प्लास्टिक"]}],
+["इंडिकेटर","230V",{}],
+["3 पिन सॉकेट","6A",{}],
+["3 पिन सॉकेट","16A",{}],
+["5 पिन सॉकेट","6A",{}],
+["5 पिन सॉकेट","16A",{}],
+["5 पिन सॉकेट","20A",{}],
+["प्लग टॉप","3A",{}],
+["प्लग टॉप","5A",{}],
+["डिमर","",{"डिमर प्रकार":[
+"रोटरी डिमर (Rotary Dimmer)",
+"LED डिमर (LED Dimmer)",
+"टच डिमर (Touch Dimmer)",
+"इलेक्ट्रॉनिक डिमर (Electronic Dimmer)",
+"सिंगल पोल डिमर (Single Pole Dimmer)",
+"डबल पोल डिमर (Double Pole Dimmer)",
+"फॅन रेग्युलेटर (Fan Regulator)"
+]}],
+["Switch","",{"Switch Select":["Switch","Two Way Switch","Bell Push Switch","16A Switch","20A S Switch"]}],
+["MCB बॉक्स","2/4/6/8/10-12 Way",{"MCB Box Size":["2 Way","4 Way","6 Way","8 Way","10 Way","12 Way"]}],
+["व्हायर होल्डर","",{"Holder Select":["L होल्डर (L Holder)","बॅटन होल्डर (Batten Holder)"]}],
+["सीलिंग रोज","—",{}],
+["बटन","6A",{}],
+["बटन","10A",{}],
+["इंडिकेटर बटन","16A",{}],
+["इंडिकेटर बटन","20A",{}],
+["1 मॉड्युल प्लेट","1 Module",{"Select Plate":["Surface","Metal"]}],
+["2 मॉड्युल प्लेट","2 Module",{"Select Plate":["Surface","Metal"]}],
+["3 मॉड्युल प्लेट","3 Module",{"Select Plate":["Surface","Metal"]}],
+["4 मॉड्युल प्लेट","4 Module",{"Select Plate":["Surface","Metal"]}],
+["6 मॉड्युल प्लेट","6 Module",{"Select Plate":["Surface","Metal"]}],
+["8 मॉड्युल प्लेट","8 Module",{"Select Plate":["Surface","Metal"]}],
+["12 मॉड्युल प्लेट","12 Module",{"Select Plate":["Surface","Metal"]}],
+["16 मॉड्युल प्लेट","16 Module",{"Select Plate":["Surface","Metal"]}],
+["18 मॉड्युल प्लेट","18 Module",{"Select Plate":["Surface","Metal"]}],
+["सिंगल पोल MCB","6–63A",{}],
+["डबल पोल MCB","6–63A",{}],
+["RCCB","2P, 25/40/63A",{}],
+["RCCB","4P, 25/40/63A",{}],
+["RCBO","6–40A",{}],
+["SP MCB बॉक्स","2/4 Way",{}],
+["DP MCB बॉक्स","2/4 Way",{}],
+["मेन स्विच","32A",{}],
+["मेन स्विच","40A",{}],
+["मेन स्विच","63A",{}],
+["आयसोलेटर","2P",{}],
+["आयसोलेटर","4P",{}],
+["फ्यूज","5/10/16/32A",{}],
+["फ्यूज होल्डर","5–32A",{}],
+["फॅन रेग्युलेटर","1.5A",{}],
+["बेल पुश","6A",{}],
+["डोअर बेल","230V",{}],
+["वायर","1 sq.mm",{"Color Code":wireColors}],
+["वायर","1.5 sq.mm",{"Color Code":wireColors}],
+["वायर","2.5 sq.mm",{"Color Code":wireColors}],
+["वायर","4 sq.mm",{"Color Code":wireColors}],
+["वायर","6 sq.mm",{"Color Code":wireColors}],
+["वायर","10 sq.mm",{"Color Code":wireColors}],
+["काळे स्क्रू","",{"Size":["25 × 8","35 × 8","50 × 8","75 × 8"]}],
+["खिळे","1 inch",{"Size":["1 इंच"]}],
+["स्क्रू","",{"Size":["25 × 8","35 × 8","50 × 8","75 × 8"]}],
+["वायर","16 sq.mm",{"Color Code":wireColors}],
+["सर्व्हिस वायर","2 Core",{}],
+["सर्व्हिस केबल","2 Core",{}],
+["स्वतःचे मटेरियल","",{"Custom":["स्वतःचे नाव"]}]
+];
+
+let selected = [];
+
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, c => ({
+        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+    })[c]);
+}
+
+function renderMaterials(){
+    const search = document.getElementById("search").value.toLowerCase();
+    const area = document.getElementById("materials");
+    area.innerHTML = "";
+
+    materials.forEach((m,index)=>{
+        if(!m[0].toLowerCase().includes(search) &&
+           !String(m[1]).toLowerCase().includes(search)) return;
+
+        let html = `
+        <div class="material">
+            <h3>${index+1}. ${escapeHTML(m[0])}</h3>
+            <p>${escapeHTML(m[1])}</p>`;
+
+        Object.entries(m[2]).forEach(([key,values])=>{
+            if(key === "Custom"){
+                html += `<input id="option-${index}-0" placeholder="मटेरियलचे नाव लिहा">`;
+            }else{
+                html += `<label>${escapeHTML(key)}</label>
+                <select id="option-${index}-${key}">
+                    <option value="">${escapeHTML(key)} निवडा</option>
+                    ${values.map(v=>`<option value="${escapeHTML(v)}">${escapeHTML(v)}</option>`).join("")}
+                </select>`;
+            }
+        });
+
+        html += `
+            <button class="add" onclick="addMaterial(${index})">+ एड</button>
+        </div>`;
+
+        area.innerHTML += html;
+    });
+}
+
+function addMaterial(index){
+    const m = materials[index];
+    let options = [];
+
+    for(const [key,values] of Object.entries(m[2])){
+        const id = key === "Custom"
+            ? `option-${index}-0`
+            : `option-${index}-${key}`;
+
+        const element = document.getElementById(id);
+        const value = element ? element.value.trim() : "";
+
+        if(!value){
+            alert(key + " निवडा / भरा.");
+            if(element) element.focus();
+            return;
+        }
+
+        options.push({key:key,value:value});
+    }
+
+    const customName = options.find(o=>o.key==="Custom");
+    const name = customName ? customName.value : m[0];
+
+    selected.push({
+        id:Date.now() + Math.random(),
+        name:name,
+        details:m[1],
+        options:options,
+        qty:1,
+        rate:0
+    });
+
+    renderSelected();
+    alert(name + " निवडले!");
+}
+
+function renderSelected(){
+    const area = document.getElementById("selectedList");
+    document.getElementById("count").innerText = selected.length;
+
+    if(selected.length === 0){
+        area.innerHTML = "अजून कोणतेही मटेरियल निवडलेले नाही.";
+    }else{
+        area.innerHTML = selected.map((item,index)=>`
+            <div class="selected-item">
+                <strong>${index+1}. ${escapeHTML(item.name)}</strong>
+                <div class="details">
+                    ${escapeHTML(item.details)}
+                    ${item.options.map(o=>
+                        `<br>${escapeHTML(o.key)}: ${escapeHTML(o.value)}`
+                    ).join("")}
+                </div>
+                <label>Quantity</label>
+                <input class="qty" type="number" min="1"
+                    value="${item.qty}"
+                    onchange="updateQty(${index},this.value)">
+                <label>Rate (₹)</label>
+                <input class="qty" type="number" min="0" step="0.01"
+                    value="${item.rate}"
+                    onchange="updateRate(${index},this.value)">
+                <p>Amount: ₹${(item.qty*item.rate).toFixed(2)}</p>
+                <button class="remove" onclick="removeItem(${index})">काढा</button>
+            </div>
+        `).join("");
+    }
+
+    const total = selected.reduce((sum,item)=>sum+item.qty*item.rate,0);
+    document.getElementById("total").innerText = total.toFixed(2);
+}
+
+function updateQty(index,value){
+    selected[index].qty = Math.max(1,Number(value)||1);
+    renderSelected();
+}
+
+function updateRate(index,value){
+    selected[index].rate = Math.max(0,Number(value)||0);
+    renderSelected();
+}
+
+function removeItem(index){
+    selected.splice(index,1);
+    renderSelected();
+}
+
+function clearAll(){
+    if(confirm("सर्व मटेरियल काढायचे आहे का?")){
+        selected=[];
+        renderSelected();
+    }
+}
+
+function getReceiptText(){
+    let text = "AK ELECTRICAL SERVICES\n";
+    text += "Newasa, Ahilyanagar, Maharashtra\n";
+    text += "MATERIAL ENQUIRY\n\n";
+
+    selected.forEach((item,index)=>{
+        text += `${index+1}. ${item.name}\n`;
+        text += `Details: ${item.details}\n`;
+        item.options.forEach(o=>{
+            text += `${o.key}: ${o.value}\n`;
+        });
+        text += `Quantity: ${item.qty}\n`;
+        text += `Rate: Rs.${item.rate}\n`;
+        text += `Amount: Rs.${(item.qty*item.rate).toFixed(2)}\n\n`;
+    });
+
+    const total = selected.reduce((s,i)=>s+i.qty*i.rate,0);
+    text += `Total: Rs.${total.toFixed(2)}\n`;
+    text += "Thank you!";
+    return text;
+}
+
+function receipt(){
+    if(selected.length===0){
+        alert("आधी मटेरियल निवडा.");
+        return;
+    }
+
+    const receiptWindow = window.open("","_blank");
+    if(!receiptWindow){
+        alert("Pop-up Allow करा.");
+        return;
+    }
+
+    receiptWindow.document.write(`
+    <!DOCTYPE html>
+    <html lang="mr">
+    <head><meta charset="UTF-8"><title>Material Receipt</title>
+    <style>
+    body{font-family:Arial;padding:25px}
+    pre{white-space:pre-wrap;font-size:15px}
+    button{padding:12px;cursor:pointer}
+    </style></head>
+    <body>
+    <pre>${escapeHTML(getReceiptText())}</pre>
+    <button onclick="window.print()">Print / Save PDF</button>
+    </body></html>`);
+    receiptWindow.document.close();
+}
+
+function whatsapp(){
+    if(selected.length===0){
+        alert("आधी मटेरियल निवडा.");
+        return;
+    }
+
+    const message = getReceiptText();
+    const url = "https://wa.me/?text=" + encodeURIComponent(message);
+    window.open(url,"_blank");
+}
+
+renderMaterials();
+renderSelected();
+</script>
+</body>
+</html>
